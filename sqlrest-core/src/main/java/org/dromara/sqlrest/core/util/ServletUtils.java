@@ -61,6 +61,17 @@ public final class ServletUtils {
     String ip = "0.0.0.0";
     try {
       ip = request.getHeader("x-forwarded-for");
+      if (!StringUtils.isEmpty(ip)) {
+        String forwardedIp = null;
+        for (String value : ip.split(",")) {
+          String candidate = value.trim();
+          if (!StringUtils.isEmpty(candidate) && !"unknown".equalsIgnoreCase(candidate)) {
+            forwardedIp = candidate;
+            break;
+          }
+        }
+        ip = forwardedIp;
+      }
       if (StringUtils.isEmpty(ip) || "unknown".equalsIgnoreCase(ip)) {
         ip = request.getHeader("Proxy-Client-IP");
       }
